@@ -817,44 +817,40 @@ cd examples/thanos
 Run multiple Prometheuses (in US & EU zone)
 
 ```
-./run-prom-us.sh
+./01_run-prom-us.sh
 ```
 
 ```
-./run-prom-eu.sh
+./02_run-prom-eu.sh
 ```
 
 Run sidecars for those Prometheuses
 
 ```
-./run-thanos-sidecar-us.sh
+./03_run-thanos-sidecar-us.sh
 ```
 
 ```
-./run-thanos-sidecar-eu.sh
-```
-
-Run Prometheus Query connected to sidecars
-
-```
-./run-thanos-query-sidecar.sh
+./04_run-thanos-sidecar-eu.sh
 ```
 
 Run Thanos Store for each sidecar data
 
 ```
-./run-thanos-store-us.sh
+./05_run-thanos-store-us.sh
 ```
 
 ```
-./run-thanos-store-eu.sh
+./06_run-thanos-store-eu.sh
 ```
 
-Run Prometheus Query connected to stores
+Run Thanos Query connected to both sidecars and stores (stop any local Prometheus first, Thanos Query uses port 9090)
 
 ```
-./run-thanos-query-store.sh
+./07_run-thanos-query.sh
 ```
+
+See Thanos Query UI on <http://127.0.0.1:9090>
 
 ## Prometheus API
 
