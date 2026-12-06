@@ -291,12 +291,12 @@ Install on host using Docker:
 docker run --rm -d -p 9115:9115 --name blackbox_exporter -v $(pwd)/examples/blackbox_exporter:/etc/blackbox_exporter prom/blackbox-exporter:master
 ```
 
-See: <http://prom.sikademo.com:9115/metrics>
+See: <http://localhost:9115/metrics>
 
 Check status code 200 on website:
 
-- sika.io: <http://prom.sikademo.com:9115/probe?module=http_2xx&target=https://sika.io>
-- foo.int (not working): <http://prom.sikademo.com:9115/probe?module=http_2xx&target=https://foo.int>
+- sika.io: <http://localhost:9115/probe?module=http_2xx&target=https://sika.io>
+- foo.int (not working): <http://localhost:9115/probe?module=http_2xx&target=https://foo.int>
 
 Run Prometheus with balackbox_exporter config:
 
