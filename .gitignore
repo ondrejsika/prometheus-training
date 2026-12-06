@@ -19,7 +19,7 @@ terraform.tfvars
 .infracost
 
 # Kubernetes
-/kubernetes/*/charts
+/examples/kubernetes/*/charts
 
 /prometheus.yml
 /prometheus.rules.yml
