@@ -15,5 +15,5 @@ groups:
         labels:
           level: high
         annotations:
-          summary: "High request rate on {{ $labels.instance }}"
-          description: "{{ $labels.instance }} has a request rate above 15 requests per minute."
+          summary: "High request rate on {{ $labels.instance }} {{ $labels.path }}"
+          description: "{{ $labels.instance }} {{ $labels.path }} has a request rate above 15 requests per second."

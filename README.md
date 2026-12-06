@@ -580,12 +580,12 @@ We'll use [maildev](https://github.com/maildev/maildev) on [maildev.sikademo.com
 
 ### Run Alertmanager Example
 
-Run Random Metrics:
+Run Example Metrics Generators (skip if they are already running from [Run Example Metrics Generator](#run-example-metrics-generator-using-slu)):
 
 ```
-docker run --name random8080 -d -p 8080:80 ondrejsika/random-metrics
-docker run --name random8081 -d -p 8081:80 ondrejsika/random-metrics
-docker run --name random8082 -d -p 8082:80 ondrejsika/random-metrics
+docker run --name metgen0 -d -p 8000:8000 sikalabs/slu:v0.105.0 slu metrics-generator server
+docker run --name metgen1 -d -p 8001:8000 sikalabs/slu:v0.105.0 slu metrics-generator server
+docker run --name metgen2 -d -p 8002:8000 sikalabs/slu:v0.105.0 slu metrics-generator server
 ```
 
 Run Prometheus with rules configuration
@@ -604,16 +604,16 @@ alertmanager --config.file examples/am-basic.yml
 
 See: <http://localhost:9093>
 
-Stop random metrics:
+Stop metrics generators:
 
 ```
-docker stop random8080 random8081 random8082
+docker stop metgen0 metgen1 metgen2
 ```
 
 See Alerts, Alertmanager and Emaildev. Start them and check again:
 
 ```
-docker start random8080 random8081 random8082
+docker start metgen0 metgen1 metgen2
 ```
 
 ### Multiple Receivers Example
