@@ -559,6 +559,22 @@ or
 
 ## Push Gateway
 
+### When (not) to use Push Gateway
+
+Use Push Gateway only for **service-level batch jobs**: short-lived jobs (cron jobs, backups, CI jobs) which don't run long enough to be scraped, and whose result is not tied to a specific machine or instance (e.g. "last successful backup of the database").
+
+Don't use it as a general way to push metrics instead of scraping:
+
+- Push Gateway never forgets pushed metrics. There is no automatic staleness: if a job stops pushing, its last values stay in Push Gateway (and in Prometheus) until you delete them via the API.
+- The `up` metric only tells if Push Gateway is up, not if the jobs behind it are healthy. Alert on a timestamp metric (e.g. `push_time_seconds`) instead.
+- Push Gateway is a single point of failure and a bottleneck for all the jobs which push to it.
+
+For long-running services, expose `/metrics` and let Prometheus scrape them.
+
+Docs: <https://prometheus.io/docs/practices/pushing/>
+
+### Run Push Gateway
+
 Install Push Gateway using Docker:
 
 ```
@@ -578,7 +594,7 @@ Push with label `{job="some_job"}`
 echo "demo 3.14" | curl --data-binary @- http://prom.sikademo.com:9091/metrics/job/some_job
 ```
 
-Push with label `{job="other_job",instance="some_instance"}`
+Push with label `{job="some_job",instance="some_instance"}`
 
 ```
 cat <<EOF | curl --data-binary @- http://prom.sikademo.com:9091/metrics/job/some_job/instance/some_instance
@@ -598,6 +614,34 @@ curl -X DELETE http://prom.sikademo.com:9091/metrics/job/some_job
 
 ```
 curl -X DELETE http://prom.sikademo.com:9091/metrics/job/some_job/instance/some_instance
+```
+
+### Scrape Push Gateway
+
+Push Gateway is scraped like any other target. Set `honor_labels: true` in the scrape config, otherwise Prometheus overwrites the pushed `job` and `instance` labels with the labels of Push Gateway itself (the pushed ones are renamed to `exported_job` and `exported_instance`).
+
+See [examples/prom-push-gw.yml](examples/prom-push-gw.yml)
+
+```yaml
+scrape_configs:
+  - job_name: push-gw
+    honor_labels: true
+    static_configs:
+      - targets:
+          - prom.sikademo.com:9091
+          - 127.0.0.1:9091
+```
+
+Run Prometheus with Push Gateway scrape config:
+
+```
+prometheus --config.file=examples/prom-push-gw.yml
+```
+
+or
+
+```
+./run-prometheus.sh examples/prom-push-gw.yml
 ```
 
 ## Alertmanager
