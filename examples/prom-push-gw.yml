@@ -4,13 +4,7 @@ global:
 
 scrape_configs:
   - job_name: push-gw
-    metric_relabel_configs:
-      - source_labels: [exported_job]
-        target_label: job
-      - source_labels: [exported_instance]
-        target_label: instance
-      - regex: "exported_instance|exported_job"
-        action: labeldrop
+    honor_labels: true
     static_configs:
       - targets:
           - prom.sikademo.com:9091
