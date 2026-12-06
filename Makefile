@@ -26,4 +26,4 @@ install-simple-grafana:
 		--repo https://helm.sikalabs.io simple-grafana \
 		--namespace simple-grafana \
 		--create-namespace \
-		--values ./kubernetes/values/simple-grafana.values.yml
+		--values ./examples/kubernetes/values/simple-grafana.values.yml
