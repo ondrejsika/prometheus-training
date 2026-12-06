@@ -389,6 +389,20 @@ Count
 count(up == 1)
 ```
 
+Comparison operators (`==`, `!=`, `>`, `<`, `>=`, `<=`) filter by default. `up == 1` returns only the series whose value is `1` (with their original value), the rest is dropped. `count()` then counts the remaining series, so `count(up == 1)` is the number of targets that are up.
+
+With the `bool` modifier, the comparison doesn't filter, it returns `1` (true) or `0` (false) for every series:
+
+```
+up == bool 1
+```
+
+```
+sum(up == bool 1)
+```
+
+Use filtering for alerts and selecting series, use `bool` when you need a 0/1 value for every series (e.g. to graph it or sum it).
+
 Offset
 
 ```
@@ -403,10 +417,22 @@ rate(node_network_receive_bytes_total[5m])
 
 `rate` vs `irate`
 
-- `rate()` is generally used when graphing the slow moving counters.
-- `irate()` is used when graphing the high volatile counters.
+- `rate()` returns the per-second average increase over the whole range (e.g. `[5m]`). It handles counter resets (e.g. after a restart) and extrapolates to the range boundaries.
+- `irate()` uses only the last two samples in the range. It reacts fast, but it is noisy and skips everything between those two samples.
+- Use `rate()` for alerts and recording rules. Use `irate()` only for zoomed-in graphs of fast-moving counters.
+- The range should be at least 4× the scrape interval (e.g. `[1m]` for a 15s scrape interval), so there are always enough samples even if a scrape fails.
 
-Source: https://medium.com/@kavyaprathyusha/rate-vs-irate-in-promql-a172e3d9c38f
+Always apply `rate` before `sum` (never `rate(sum(...))`). `rate` needs the raw counters to detect counter resets, a sum of counters from multiple targets hides the resets and returns wrong results.
+
+```
+sum by (instance) (rate(node_network_receive_bytes_total[5m]))
+```
+
+`increase()` returns the total increase over the range (it is `rate()` multiplied by the range in seconds), useful for "how many in the last hour":
+
+```
+increase(node_network_receive_bytes_total[1h])
+```
 
 ### Examples
 
@@ -431,16 +457,18 @@ Memory usage in percent
   / node_memory_MemTotal_bytes)
 ```
 
+Use `MemAvailable`, not `MemFree` or `Active`. `MemAvailable` is the kernel's estimate of memory available for new applications without swapping, it counts reclaimable page cache as available. `MemFree` ignores the cache (usage looks too high), `Active` is just recently used memory (not what applications actually need).
+
 Disk Usage in Percent
 
 ```
 100 * (1 - (node_filesystem_avail_bytes{fstype!~"tmpfs|fuse.lxcfs|squashfs|vfat"} / node_filesystem_size_bytes{fstype!~"tmpfs|fuse.lxcfs|squashfs|vfat"}))
 ```
 
-Network transmit in kbps
+Network transmit in kbps (`rate` returns bytes per second, `* 8 / 1000` converts it to kilobits per second)
 
 ```
-sum(rate(node_network_transmit_bytes_total{device=~"eth.*|enp.*"}[10m])) by (instance)
+sum(rate(node_network_transmit_bytes_total{device=~"eth.*|enp.*"}[10m])) by (instance) * 8 / 1000
 ```
 
 CPU Count
