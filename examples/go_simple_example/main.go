@@ -24,8 +24,17 @@ func main() {
 	prometheus.MustRegister(requestCounter)
 
 	// Simple handler that increments counter
+	//
+	// Don't use r.URL.Path as a label value. "/" matches every path, so any
+	// request (e.g. a 404 from a scanner) would create a new time series
+	// (unbounded cardinality). Use a fixed set of label values instead.
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		requestCounter.WithLabelValues(r.URL.Path).Inc()
+		if r.URL.Path != "/" {
+			requestCounter.WithLabelValues("other").Inc()
+			http.NotFound(w, r)
+			return
+		}
+		requestCounter.WithLabelValues("/").Inc()
 		fmt.Fprintf(w, "Hello, Prometheus!")
 	})
 
