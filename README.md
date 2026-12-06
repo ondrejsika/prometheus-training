@@ -30,9 +30,13 @@ Git, Gitlab, Gitlab CI, Docker, Kubernetes, Terraform, Prometheus, ELK / EFK
 
 <https://devopslive.cz>
 
+<!--
+
 ## DevOps Kniha (kniha.sika.io)
 
 <https://kniha.sika.io>
+
+-->
 
 ## Star, Create Issues, Fork, and Contribute
 
