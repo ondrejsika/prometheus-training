@@ -269,6 +269,8 @@ Example for Mac (without rootfs and host network)
 docker run --name node-exporter -d -p 9100:9100 --pid=host quay.io/prometheus/node-exporter
 ```
 
+On Mac, Docker Desktop runs containers in a Linux VM, so `--pid=host` (and all the metrics) shows the **Linux VM**, not macOS. It's fine for learning, but for real macOS metrics install node_exporter natively (`brew install node_exporter`).
+
 Run Prometheus with node_exporter scrape config:
 
 ```
