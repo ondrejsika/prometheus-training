@@ -246,7 +246,7 @@ There are a number of libraries and servers which help in exporting existing met
 - cAdvisor (Docker) - <https://github.com/google/cadvisor>
 - Kube State Metrics - <https://github.com/kubernetes/kube-state-metrics>
 - MySQL Exporter (official) - <https://github.com/prometheus/mysqld_exporter>
-- Postgres Exporter - <https://github.com/wrouesnel/postgres_exporter>
+- Postgres Exporter - <https://github.com/prometheus-community/postgres_exporter>
 
 All exporters are on Prometheus website: <https://prometheus.io/docs/instrumenting/exporters/>
 Defult ports of exporters: <https://github.com/prometheus/prometheus/wiki/Default-port-allocations>
