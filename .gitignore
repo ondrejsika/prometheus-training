@@ -1,6 +1,7 @@
 .DS_Store
 data
 .env
+*.local.md
 
 # Private notes
 private.txt
