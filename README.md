@@ -140,35 +140,119 @@ Prometheus is an open-source systems monitoring and alerting toolkit originally 
 - Histogram
 - Summary
 
+Docs: <https://prometheus.io/docs/concepts/metric_types/>
+
+All examples below use metrics of Prometheus itself, you can try them after [Test Prometheus with Simple Config](#test-prometheus-with-simple-config).
+
 #### Counter
 
-A counter is a cumulative metric that represents a single monotonically increasing counter whose value can only increase or be reset to zero on restart. For example, you can use a counter to represent the number of requests served, tasks completed, or errors.
+A counter is a cumulative metric whose value can only go up, or reset to zero when the process restarts. Use it for things you count: requests served, tasks completed, errors, bytes sent.
+
+Counter names should end with `_total` (e.g. `prometheus_http_requests_total`).
+
+```
+# TYPE prometheus_http_requests_total counter
+prometheus_http_requests_total{code="200",handler="/metrics"} 1234
+```
+
+The raw value of a counter is rarely useful (it depends on when the process started). Always use `rate()` or `increase()`, which also handle the counter resets:
+
+```
+rate(prometheus_http_requests_total[5m])
+```
+
+Don't use a counter for values that can go down (e.g. number of running jobs), use a gauge.
 
 #### Gauge
 
-A gauge is a metric that represents a single numerical value that can arbitrarily go up and down.
+A gauge is a single numerical value that can go up and down.
 
-Gauges are typically used for measured values like temperatures or current memory usage, but also "counts" that can go up and down, like the number of concurrent requests.
+Use it for measured values like temperature or current memory usage, and for "counts" that can go up and down, like the number of concurrent requests or items in a queue.
+
+```
+# TYPE process_resident_memory_bytes gauge
+process_resident_memory_bytes 1.2345678e+08
+```
+
+Use the value directly, or with `*_over_time` functions. Never use `rate()` on a gauge.
+
+```
+process_resident_memory_bytes
+```
+
+```
+max_over_time(process_resident_memory_bytes[1h])
+```
 
 #### Histogram
 
-A histogram samples observations (usually things like request durations or response sizes) and counts them in configurable buckets. It also provides a sum of all observed values.
+A histogram samples observations (usually request durations or response sizes) and counts them in configurable buckets. It also provides a sum and a count of all observations.
 
-A histogram with a base metric name of `<basename>` exposes multiple time series during a scrape:
+A histogram with a base metric name `<basename>` exposes multiple time series:
 
 - cumulative counters for the observation buckets, exposed as `<basename>_bucket{le="<upper inclusive bound>"}`
 - the total sum of all observed values, exposed as `<basename>_sum`
-- the count of events that have been observed, exposed as `<basename>_count (identical to <basename>_bucket{le="+Inf"}` above)
+- the count of observations, exposed as `<basename>_count` (identical to `<basename>_bucket{le="+Inf"}`)
+
+Buckets are cumulative, each bucket counts all the observations less or equal (`le`) to its bound:
+
+```
+# TYPE prometheus_http_request_duration_seconds histogram
+prometheus_http_request_duration_seconds_bucket{handler="/metrics",le="0.1"} 980
+prometheus_http_request_duration_seconds_bucket{handler="/metrics",le="0.2"} 995
+prometheus_http_request_duration_seconds_bucket{handler="/metrics",le="0.4"} 1000
+prometheus_http_request_duration_seconds_bucket{handler="/metrics",le="+Inf"} 1000
+prometheus_http_request_duration_seconds_sum{handler="/metrics"} 12.5
+prometheus_http_request_duration_seconds_count{handler="/metrics"} 1000
+```
+
+The quantile is calculated on the server (in PromQL) using `histogram_quantile`. Apply `rate` on buckets first, then aggregate (`sum by (le)`), then calculate the quantile:
+
+```
+histogram_quantile(0.95, sum by (le) (rate(prometheus_http_request_duration_seconds_bucket[5m])))
+```
+
+Average from `_sum` and `_count`:
+
+```
+rate(prometheus_http_request_duration_seconds_sum[5m])
+  / rate(prometheus_http_request_duration_seconds_count[5m])
+```
+
+The result is only as precise as the buckets are. Choose buckets around the values you care about (e.g. your SLO latency).
 
 #### Summary
 
-Similar to a histogram, a summary samples observations (usually things like request durations and response sizes). While it also provides a total count of observations and a sum of all observed values, it calculates configurable quantiles over a sliding time window.
+Similar to a histogram, a summary samples observations and provides a sum and a count of all observations. But it calculates configurable quantiles on the client (in the application) over a sliding time window.
 
-A summary with a base metric name of `<basename>` exposes multiple time series during a scrape:
+A summary with a base metric name `<basename>` exposes multiple time series:
 
-- streaming φ-quantiles (0 ≤ φ ≤ 1) of observed events, exposed as `<basename>{quantile="<φ>"}`
+- streaming φ-quantiles (0 ≤ φ ≤ 1) of observations, exposed as `<basename>{quantile="<φ>"}`
 - the total sum of all observed values, exposed as `<basename>_sum`
-- the count of events that have been observed, exposed as `<basename>_count`
+- the count of observations, exposed as `<basename>_count`
+
+```
+# TYPE go_gc_duration_seconds summary
+go_gc_duration_seconds{quantile="0"} 4.5e-05
+go_gc_duration_seconds{quantile="0.5"} 0.000123
+go_gc_duration_seconds{quantile="1"} 0.0012
+go_gc_duration_seconds_sum 0.25
+go_gc_duration_seconds_count 1500
+```
+
+#### Histogram vs Summary
+
+|                         | Histogram                              | Summary                                   |
+| ----------------------- | -------------------------------------- | ----------------------------------------- |
+| Quantile calculated     | on the server (`histogram_quantile`)   | on the client (in the application)        |
+| Aggregation (instances) | yes, `sum by (le)` across instances    | no, quantiles can't be averaged or summed |
+| Quantiles               | any, chosen in the query               | fixed, chosen in the code                 |
+| Precision               | depends on the buckets                 | precise (configurable error)              |
+| Cost                    | one series per bucket, cheap to update | cheap series, more expensive to update    |
+
+Prefer a histogram. You usually run more instances of an application and need a quantile across all of them, which works only with a histogram. Use a summary only if you need a precise quantile of a single instance.
+
+Newer Prometheus versions also support **native histograms**, which have dynamic buckets stored in a single series (no need to choose buckets upfront). See <https://prometheus.io/docs/specs/native_histograms/>
 
 ## Run Prometheus
 
