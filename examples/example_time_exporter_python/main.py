@@ -13,7 +13,7 @@ second = Gauge('example_second', 'Current second in UTC')
 
 info.labels(VERSION, datetime.fromtimestamp(time.time(), tz=timezone.utc).isoformat(), "python").set(1)
 start_http_server(int(os.getenv('PORT', 8000)))
-print(f"See http://127.0.1:{os.getenv('PORT', 8000)}/metrics for metrics")
+print(f"See http://127.0.0.1:{os.getenv('PORT', 8000)}/metrics for metrics")
 
 while True:
     current_time = time.gmtime()
