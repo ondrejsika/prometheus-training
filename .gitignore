@@ -23,7 +23,7 @@ terraform.tfvars
 
 /prometheus.yml
 /prometheus.rules.yml
-/service-discovery-file.yml
+/examples/service-discovery-file.yml
 
 # Nodejs
 node_modules

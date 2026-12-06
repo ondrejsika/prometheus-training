@@ -1,8 +1,0 @@
-- targets:
-    - example0.sikademo.com:9011
-  labels:
-    cluster: foo
-- targets:
-    - example0.sikademo.com:9011
-  labels:
-    cluster: bar
