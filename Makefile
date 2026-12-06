@@ -20,6 +20,8 @@ reload-am:
 
 cleanup:
 	rm -rf data
+	rm -rf examples/thanos/data
+	rm -rf examples/scrape_federate_remote_write/data
 
 install-simple-grafana:
 	helm upgrade --install simple-grafana \
