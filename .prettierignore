@@ -5,3 +5,4 @@ dashboards
 *.backup
 **/data/**/*.json
 Pipfile.lock
+*.local.md
