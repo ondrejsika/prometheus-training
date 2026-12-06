@@ -4,6 +4,7 @@ data
 
 # Private notes
 private.txt
+/_private/
 
 # Terraform
 .terraform
