@@ -1,7 +1,8 @@
 import os
 import time
+import random
 from datetime import datetime, timezone
-from prometheus_client import Gauge, Info, start_http_server
+from prometheus_client import Gauge, Info, Counter, Histogram, start_http_server
 
 VERSION = 'dev'
 
@@ -11,6 +12,13 @@ unix_timestamp = Gauge('example_unix_time', 'Current Unix timestamp')
 hour = Gauge('example_hour', 'Current hour in UTC')
 minute = Gauge('example_minute', 'Current minute in UTC')
 second = Gauge('example_second', 'Current second in UTC')
+counter = Counter("example_counter", "Increase every second")
+# Histogram adds _bucket, _sum and _count series
+duration = Histogram(
+    'example_random_duration_seconds',
+    'Random duration in seconds',
+    buckets=(0.05, 0.1, 0.25, 0.5, 1, 2.5, 5),
+)
 
 info.info({
     'version': VERSION,
@@ -26,5 +34,7 @@ while True:
     hour.set(current_time.tm_hour)
     minute.set(current_time.tm_min)
     second.set(current_time.tm_sec)
+    counter.inc()
+    duration.observe(random.expovariate(1 / 0.5))
 
     time.sleep(1)
