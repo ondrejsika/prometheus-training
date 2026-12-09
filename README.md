@@ -1284,6 +1284,11 @@ Wanna to go for a beer or do some work together? Just [book me](https://book-me.
 
 ## Examples from Training
 
+### 2026-12-08
+
+- Full example (Prometheus, Grafana, Thanos) - https://github.com/sika-training-examples/2026-12-09_prometheus_full_example
+- Local development of dashboards (with Claude) - https://github.com/sika-training-examples/2026-12-09_grafana_dashboards
+
 ### 2025-03-07
 
 - https://github.com/sika-training-examples/2025-03-08_example-server-with-metrics
