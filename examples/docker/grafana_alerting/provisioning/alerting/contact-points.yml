@@ -1,0 +1,16 @@
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: email-all
+    receivers:
+      - uid: email-all
+        type: email
+        settings:
+          addresses: alert-all@maildev.sikademo.com
+  - orgId: 1
+    name: email-critical
+    receivers:
+      - uid: email-critical
+        type: email
+        settings:
+          addresses: alert-critical@maildev.sikademo.com

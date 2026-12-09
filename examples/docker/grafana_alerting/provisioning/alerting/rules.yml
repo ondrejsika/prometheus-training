@@ -1,0 +1,107 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: node
+    folder: sikademo
+    interval: 30s
+    rules:
+      - uid: instance-down
+        title: InstanceDown
+        condition: B
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 600
+              to: 0
+            model:
+              refId: A
+              expr: up{job="node-exporter"}
+              instant: true
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: lt
+                    params:
+                      - 1
+        for: 1m
+        noDataState: NoData
+        execErrState: Error
+        labels:
+          severity: critical
+        annotations:
+          summary: Instance {{ $labels.instance }} is down
+          description: Node exporter on {{ $labels.instance }} has been unreachable for more than 1 minute.
+      - uid: high-cpu-usage
+        title: HighCPUUsage
+        condition: B
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 600
+              to: 0
+            model:
+              refId: A
+              expr: 100 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100
+              instant: true
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 80
+        for: 2m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+        annotations:
+          summary: High CPU usage on {{ $labels.instance }}
+          description: CPU usage on {{ $labels.instance }} is {{ printf "%.1f" $values.A.Value }}%.
+  - orgId: 1
+    name: demo
+    folder: sikademo
+    interval: 30s
+    rules:
+      - uid: watchdog
+        title: Watchdog
+        condition: B
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 600
+              to: 0
+            model:
+              refId: A
+              expr: vector(1)
+              instant: true
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0
+        for: 0s
+        noDataState: Alerting
+        execErrState: Alerting
+        labels:
+          severity: info
+        annotations:
+          summary: Always firing alert to test the alerting pipeline
