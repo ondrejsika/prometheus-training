@@ -1,0 +1,31 @@
+services:
+  caddy:
+    build:
+      dockerfile_inline: |
+        FROM caddy
+        RUN apk add nss-tools
+        RUN cat <<EOF > /etc/caddy/Caddyfile
+        grafana.sikademo.com {
+          reverse_proxy http://grafana:3000
+        }
+        EOF
+    ports:
+      - 80:80
+      - 443:443
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+  grafana:
+    image: grafana/grafana
+    ports:
+      - 3000:3000
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    volumes:
+      - grafana_data:/var/lib/grafana
+volumes:
+  caddy_data:
+  caddy_config:
+  grafana_data:
