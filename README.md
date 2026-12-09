@@ -858,6 +858,27 @@ Kubernetes
 - 10 Project/NameSpace Based on Memory - `10551` - https://grafana.com/grafana/dashboards/10551
 - Cluster Monitoring for Kubernetes - `10000` - https://grafana.com/grafana/dashboards/10000
 
+### Declarative Grafana Alerting
+
+Grafana alerting (alert rules, contact points and notification policies) can be provisioned from files, same as datasources and dashboards.
+
+See: [examples/docker/grafana_alerting](examples/docker/grafana_alerting)
+
+- [provisioning/alerting/rules.yml](examples/docker/grafana_alerting/provisioning/alerting/rules.yml) - alert rules
+- [provisioning/alerting/contact-points.yml](examples/docker/grafana_alerting/provisioning/alerting/contact-points.yml) - contact points (email to MailDev)
+- [provisioning/alerting/policies.yml](examples/docker/grafana_alerting/provisioning/alerting/policies.yml) - notification policies (routing)
+
+Run it:
+
+```
+cd examples/docker/grafana_alerting
+make up
+```
+
+See: <http://localhost:3000/alerting/list> and MailDev.
+
+Provisioned resources are read-only in the UI. You can export any alert rule from the UI (_More_ -> _Export_) to get its provisioning YAML.
+
 ## Loki
 
 ![loki](./images/loki-doggos/loki1.jpg)
