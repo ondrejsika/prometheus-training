@@ -1,0 +1,6 @@
+type: S3
+config:
+  bucket: "thanos-eu"
+  endpoint: "s3.sikademo.com"
+  access_key: "admin"
+  secret_key: "asdfasdf"
