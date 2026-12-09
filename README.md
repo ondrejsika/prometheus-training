@@ -1262,6 +1262,31 @@ curl -sG http://localhost:9090/api/v1/query_range \
   -d 'step=60' | jq
 ```
 
+## Uptime Monitoring and Status Pages
+
+### uptime-doggo
+
+**uptime-doggo** is SikaLabs alternative to uptime-kuma with extended features like:
+
+- declarative configuration for monitoring checks in YAML
+- single go binary for easy deployment
+- OIDC SSO support
+- Stateless or Postgres (no SQLite or MySQL)
+
+Check out
+
+- https://github.com/sikalabs/uptime-doggo (GitHub repository)
+- https://github.com/sikalabs/uptime-doggo/tree/master/example (Example configuration)
+- https://status-v2.sikalabs.io/status/sikalabs (live status page)
+
+### uptime-kuma
+
+**uptime-kuma** is a popular self-hosted uptime monitoring tool that provides a web interface to monitor the status of your services and send notifications when they go down.
+
+- https://uptime.kuma.pet (home page)
+- https://uptime.kuma.pet/docs/ (documentation)
+- https://github.com/louislam/uptime-kuma (GitHub repository)
+
 ## Thank you! & Questions?
 
 That's it. Do you have any questions? **Let's go for a beer!**
