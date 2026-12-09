@@ -4,5 +4,5 @@ datasources:
     uid: prometheus
     type: prometheus
     access: proxy
-    url: http://prom.sikademo.com
+    url: http://lab0.sikademo.com:9090
     isDefault: true
